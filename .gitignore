@@ -1,0 +1,42 @@
+# Build & SwiftPM artifacts
+.build/
+.swiftpm/
+DerivedData/
+*.derivedData/
+*.swp
+*.swo
+*~
+
+# Generated Xcode project (regenerated from project.yml via xcodegen)
+AppleTVRemote.xcodeproj/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# Build outputs (keep .gitkeep)
+bin/*
+!bin/.gitkeep
+dist/*
+!dist/.gitkeep
+release/
+
+# macOS metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+
+# Secrets & local configuration
+.env
+.env.*
+!.env.example
+*.p12
+*.mobileprovision
+*.provisionprofile
+*.cer
+*.key
+AuthKey_*.p8
+
+# Logs & temporary files
+*.log
+tmp/

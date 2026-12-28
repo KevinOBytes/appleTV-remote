@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="ui-sans-serif,-apple-system,SF Pro Text,Segoe UI,Roboto,sans-serif">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2DD4BF"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FBBF24"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="470" rx="16" fill="#0B1220"/>
+  <text x="32" y="36" fill="#F8FAFC" font-size="18" font-weight="700">HAP Pairing &amp; Encrypted Transport Flow</text>
+  <text x="32" y="55" fill="#94A3B8" font-size="12">OPACK + TLV8 framing · SRP-6a (RFC 5054 N3072 / SHA-512) · X25519 + Ed25519 · ChaCha20-Poly1305 AEAD</text>
+
+  <!-- Lifelines -->
+  <rect x="64" y="76" width="144" height="34" rx="8" fill="#17253D" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="136" y="98" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="700">User / Pairing UI</text>
+  <line x1="136" y1="110" x2="136" y2="430" stroke="#334155" stroke-dasharray="4 4"/>
+
+  <rect x="304" y="76" width="172" height="34" rx="8" fill="#17253D" stroke="#2DD4BF" stroke-width="1.5"/>
+  <text x="390" y="98" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="700">Mac (AppleTVCore)</text>
+  <line x1="390" y1="110" x2="390" y2="430" stroke="#334155" stroke-dasharray="4 4"/>
+
+  <rect x="556" y="76" width="140" height="34" rx="8" fill="#17253D" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="626" y="98" text-anchor="middle" fill="#FBBF24" font-size="12" font-weight="700">macOS Keychain</text>
+  <line x1="626" y1="110" x2="626" y2="430" stroke="#334155" stroke-dasharray="4 4"/>
+
+  <rect x="760" y="76" width="152" height="34" rx="8" fill="#17253D" stroke="#34D399" stroke-width="1.5"/>
+  <text x="836" y="98" text-anchor="middle" fill="#34D399" font-size="12" font-weight="700">Apple TV (rapportd)</text>
+  <line x1="836" y1="110" x2="836" y2="430" stroke="#334155" stroke-dasharray="4 4"/>
+
+  <!-- Phase 1: Pair-Setup -->
+  <rect x="44" y="122" width="888" height="128" rx="10" fill="#121E33" stroke="#1E3A5F" stroke-width="1.2"/>
+  <text x="58" y="140" fill="#38BDF8" font-size="11" font-weight="700">1. FIRST-TIME PAIR-SETUP (M1–M6) · SRP-6a N3072 + SHA-512</text>
+
+  <line x1="390" y1="158" x2="834" y2="158" stroke="#38BDF8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+  <text x="612" y="153" text-anchor="middle" fill="#E2E8F0" font-size="10.5">PS_Start (0x03) M1: State=1, Method=0</text>
+
+  <line x1="836" y1="178" x2="392" y2="178" stroke="#38BDF8" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-b)"/>
+  <text x="612" y="173" text-anchor="middle" fill="#94A3B8" font-size="10.5">PS_Next (0x04) M2: Salt, Server Pub B (TV displays 4-digit PIN)</text>
+
+  <line x1="136" y1="196" x2="388" y2="196" stroke="#FBBF24" stroke-width="1.6" marker-end="url(#arr-a)"/>
+  <text x="262" y="191" text-anchor="middle" fill="#FDE68A" font-size="10.5">User enters 4-digit PIN</text>
+
+  <line x1="390" y1="214" x2="834" y2="214" stroke="#38BDF8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+  <text x="612" y="209" text-anchor="middle" fill="#E2E8F0" font-size="10.5">M3/M4: SRP Pub A + Proof M1 ↔ M2 · M5/M6: Encrypted Ed25519 ID Exchange</text>
+
+  <line x1="390" y1="236" x2="624" y2="236" stroke="#FBBF24" stroke-width="1.6" marker-end="url(#arr-a)"/>
+  <text x="507" y="231" text-anchor="middle" fill="#FDE68A" font-size="10.5">Store Ed25519 Keys (ThisDeviceOnly)</text>
+
+  <!-- Phase 2: Pair-Verify -->
+  <rect x="44" y="264" width="888" height="92" rx="10" fill="#0F262A" stroke="#0D9488" stroke-width="1.2"/>
+  <text x="58" y="282" fill="#2DD4BF" font-size="11" font-weight="700">2. EVERY RECONNECT — PAIR-VERIFY (M1–M4) · X25519 ECDH + Ed25519</text>
+
+  <line x1="626" y1="300" x2="392" y2="300" stroke="#FBBF24" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-a)"/>
+  <text x="509" y="295" text-anchor="middle" fill="#FDE68A" font-size="10">Load saved trust keys</text>
+
+  <line x1="390" y1="322" x2="834" y2="322" stroke="#2DD4BF" stroke-width="1.6" marker-end="url(#arr-t)"/>
+  <text x="612" y="317" text-anchor="middle" fill="#E2E8F0" font-size="10.5">PV_Start (0x05) M1: Ephemeral X25519 PubKey ↔ M2: TV Sig ("PV-Msg02")</text>
+
+  <line x1="390" y1="344" x2="834" y2="344" stroke="#2DD4BF" stroke-width="1.6" marker-end="url(#arr-t)"/>
+  <text x="612" y="339" text-anchor="middle" fill="#E2E8F0" font-size="10.5">PV_Next (0x06) M3: Controller Sig ("PV-Msg03") ↔ M4: Verified (State=4)</text>
+
+  <!-- Phase 3: Encrypted Channel -->
+  <rect x="44" y="370" width="888" height="58" rx="10" fill="#102920" stroke="#34D399" stroke-width="1.2"/>
+  <text x="58" y="388" fill="#34D399" font-size="11" font-weight="700">3. ENCRYPTED TRANSPORT — E_OPACK (0x07) · HKDF-SHA512 Directional Keys</text>
+
+  <line x1="390" y1="410" x2="834" y2="410" stroke="#34D399" stroke-width="1.8" marker-end="url(#arr-g)"/>
+  <text x="612" y="405" text-anchor="middle" fill="#D1FAE5" font-size="10.5">ChaCha20-Poly1305 · Nonce: [0×00×4 || counter LE64] · AAD: 4-byte frame header</text>
+
+  <text x="32" y="454" fill="#64748B" font-size="10">Security invariant: PINs, SRP secrets, private keys, derived keys, nonces &amp; password RTI input are strictly redacted from all logs.</text>
+</svg>

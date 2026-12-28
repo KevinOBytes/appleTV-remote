@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" font-family="ui-sans-serif,-apple-system,SF Pro Text,Segoe UI,Roboto,sans-serif">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"/>
+    </marker>
+    <marker id="arw-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/>
+    </marker>
+    <marker id="arw-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FBBF24"/>
+    </marker>
+    <marker id="arw-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F87171"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="400" rx="16" fill="#0B1220"/>
+  <text x="32" y="36" fill="#F8FAFC" font-size="18" font-weight="700">Discovery &amp; Session Lifecycle State Machine</text>
+  <text x="32" y="55" fill="#94A3B8" font-size="12">Fast cached reconnect (&lt;200ms target) · Parallel Bonjour mDNS scan · Graceful TCC &amp; sleep/wake recovery</text>
+
+  <!-- Launching -->
+  <rect x="34" y="160" width="110" height="48" rx="24" fill="#17253D" stroke="#38BDF8" stroke-width="1.8"/>
+  <text x="89" y="189" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="700">Launching</text>
+
+  <!-- Discovering -->
+  <rect x="196" y="88" width="150" height="62" rx="10" fill="#131F35" stroke="#38BDF8" stroke-width="1.6"/>
+  <text x="271" y="114" text-anchor="middle" fill="#38BDF8" font-size="12.5" font-weight="700">Discovering</text>
+  <text x="271" y="133" text-anchor="middle" fill="#94A3B8" font-size="10">NWBrowser mDNS Scan</text>
+
+  <!-- PermissionDenied -->
+  <rect x="196" y="218" width="150" height="58" rx="10" fill="#2A151B" stroke="#F87171" stroke-width="1.5"/>
+  <text x="271" y="243" text-anchor="middle" fill="#FCA5A5" font-size="12" font-weight="700">Permission Denied</text>
+  <text x="271" y="261" text-anchor="middle" fill="#94A3B8" font-size="10">Local Network TCC (-65570)</text>
+
+  <!-- Pairing -->
+  <rect x="412" y="88" width="166" height="62" rx="10" fill="#2B2111" stroke="#FBBF24" stroke-width="1.6"/>
+  <text x="495" y="114" text-anchor="middle" fill="#FBBF24" font-size="12.5" font-weight="700">Pairing (PIN Entry)</text>
+  <text x="495" y="133" text-anchor="middle" fill="#FDE68A" font-size="10">SRP-6a M1–M6 + Save Keychain</text>
+
+  <!-- Reconnecting / Pair-Verify -->
+  <rect x="412" y="218" width="166" height="62" rx="10" fill="#10272E" stroke="#2DD4BF" stroke-width="1.6"/>
+  <text x="495" y="244" text-anchor="middle" fill="#2DD4BF" font-size="12.5" font-weight="700">Pair-Verify</text>
+  <text x="495" y="263" text-anchor="middle" fill="#94A3B8" font-size="10">Fast cached path (&lt;200ms)</text>
+
+  <!-- Connected -->
+  <rect x="652" y="146" width="196" height="84" rx="12" fill="#0E2920" stroke="#34D399" stroke-width="2.2"/>
+  <text x="750" y="176" text-anchor="middle" fill="#34D399" font-size="14" font-weight="700">Connected (AEAD)</text>
+  <text x="750" y="196" text-anchor="middle" fill="#D1FAE5" font-size="10.5">_hidC · _hidT · _ti* · _mcc</text>
+  <text x="750" y="213" text-anchor="middle" fill="#94A3B8" font-size="10">_fetchApps · _systemInfo · MRP</text>
+
+  <!-- Backoff Wait -->
+  <rect x="652" y="286" width="196" height="58" rx="10" fill="#1E222B" stroke="#64748B" stroke-width="1.6"/>
+  <text x="750" y="311" text-anchor="middle" fill="#E2E8F0" font-size="12" font-weight="700">Backoff / Waiting</text>
+  <text x="750" y="329" text-anchor="middle" fill="#94A3B8" font-size="10">0.5s → 1s → 2s → 4s → 8s (jitter)</text>
+
+  <!-- Transitions -->
+  <path d="M 144 172 L 194 128" fill="none" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arw)"/>
+  <text x="150" y="136" fill="#94A3B8" font-size="9.5">No cache</text>
+
+  <path d="M 144 198 L 176 198 L 176 300 L 410 264" fill="none" stroke="#2DD4BF" stroke-width="1.6" marker-end="url(#arw)"/>
+  <text x="276" y="310" fill="#2DD4BF" font-size="9.5">Has Keychain credentials (instant reconnect)</text>
+
+  <line x1="256" y1="150" x2="256" y2="216" stroke="#F87171" stroke-width="1.5" marker-end="url(#arw-r)"/>
+  <line x1="286" y1="218" x2="286" y2="152" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="3 2" marker-end="url(#arw)"/>
+  <text x="294" y="190" fill="#94A3B8" font-size="9.5">Retry</text>
+
+  <line x1="346" y1="119" x2="410" y2="119" stroke="#FBBF24" stroke-width="1.6" marker-end="url(#arw-a)"/>
+  <text x="378" y="112" text-anchor="middle" fill="#FDE68A" font-size="9.5">Unpaired</text>
+
+  <path d="M 346 142 L 410 232" fill="none" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arw)"/>
+  <path d="M 578 124 L 650 170" fill="none" stroke="#34D399" stroke-width="1.7" marker-end="url(#arw-g)"/>
+  <text x="626" y="138" fill="#6EE7B7" font-size="9.5">OK</text>
+
+  <path d="M 578 242 L 650 202" fill="none" stroke="#34D399" stroke-width="1.8" marker-end="url(#arw-g)"/>
+  <text x="615" y="213" fill="#6EE7B7" font-size="9.5">Verified</text>
+
+  <line x1="726" y1="230" x2="726" y2="284" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arw)"/>
+  <text x="720" y="262" text-anchor="end" fill="#94A3B8" font-size="9.5">Drop / sleep</text>
+
+  <path d="M 652 315 L 495 315 L 495 282" fill="none" stroke="#2DD4BF" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#arw)"/>
+  <text x="574" y="330" text-anchor="middle" fill="#94A3B8" font-size="9.5">Backoff timer / didWakeNotification</text>
+
+  <text x="32" y="378" fill="#64748B" font-size="10">Forget Device removes Keychain item, cancels active actor task, closes socket, and transitions cleanly back to Discovering.</text>
+</svg>

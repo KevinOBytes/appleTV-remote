@@ -1,0 +1,25 @@
+stateDiagram-v2
+  [*] --> Launching
+  Launching --> Reconnecting: Cached device + Keychain creds
+  Launching --> Discovering: No cached device
+
+  Discovering --> PermissionDenied: Local Network TCC denied (-65570)
+  PermissionDenied --> Discovering: User grants &amp; retries
+
+  Discovering --> PairedReady: Select paired TV
+  Discovering --> Pairing: Select unpaired TV
+
+  Pairing --> PairSetupPIN: TV shows 4-digit code
+  PairSetupPIN --> PairedReady: M1–M6 verified &amp; saved
+  PairSetupPIN --> PairingError: Wrong PIN / canceled
+  PairingError --> PairSetupPIN: Retry
+  PairingError --> Discovering: Cancel
+
+  PairedReady --> Reconnecting: Pair-Verify (M1–M4)
+  Reconnecting --> Connected: Verified + _systemInfo OK
+  Reconnecting --> BackoffWait: Socket error / timeout
+  BackoffWait --> Reconnecting: 0.5s → 8s backoff / Mac wake
+
+  Connected --> Connected: _hidC / _hidT / _tiC / _mcc / _launchApp
+  Connected --> BackoffWait: Drop / TV sleep
+  Connected --> Discovering: Forget / switch device

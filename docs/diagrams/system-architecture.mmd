@@ -1,0 +1,21 @@
+flowchart LR
+  subgraph MAC["macOS Application (AppleTVRemoteApp)"]
+    APP["App Lifecycle<br/>WindowGroup · NSPanel · MenuBarExtra"]
+    UI["AppleTVRemoteUI<br/>RemoteSessionStore (@MainActor)<br/>Clickpad · Keyboard · Apps · Settings"]
+    CORE["AppleTVCore (No UI Imports)<br/>Bonjour · OPACK · TLV8 · HAP Crypto<br/>Companion Actor · AirPlay/MRP Actor"]
+    KC["macOS Keychain<br/>Ed25519 Keys &amp; Trust"]
+  end
+
+  subgraph LAN["Local Network (Wi-Fi / Ethernet)"]
+    MDNS["Bonjour / mDNS<br/>_companion-link._tcp · _airplay._tcp"]
+    TCP["Encrypted TCP<br/>ChaCha20-Poly1305 (E_OPACK)"]
+    ATV["Apple TV (tvOS 15–27)<br/>rapportd · AirPlay 2 / MRP"]
+  end
+
+  APP --> UI
+  UI --> CORE
+  CORE --> KC
+  CORE <--> MDNS
+  MDNS <--> ATV
+  CORE <--> TCP
+  TCP <--> ATV

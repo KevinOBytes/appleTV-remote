@@ -1,0 +1,143 @@
+name: AppleTVRemote
+options:
+  bundleIdPrefix: com.tkoresearch
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+  defaultConfig: Debug
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MACOSX_DEPLOYMENT_TARGET: "15.0"
+    ENABLE_HARDENED_RUNTIME: YES
+    DEAD_CODE_STRIPPING: YES
+
+packages:
+  swift-srp:
+    url: https://github.com/adam-fowler/swift-srp.git
+    from: "2.4.1"
+  swift-protobuf:
+    url: https://github.com/apple/swift-protobuf.git
+    from: "1.28.0"
+  KeyboardShortcuts:
+    url: https://github.com/sindresorhus/KeyboardShortcuts.git
+    from: "1.10.0"
+
+targets:
+  AppleTVCore:
+    type: framework.static
+    platform: macOS
+    sources:
+      - path: src/AppleTVCore
+    dependencies:
+      - package: swift-srp
+        product: SRP
+      - package: swift-protobuf
+        product: SwiftProtobuf
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tkoresearch.appletv-remote.core
+        DEFINES_MODULE: YES
+        SKIP_INSTALL: YES
+        GENERATE_INFOPLIST_FILE: YES
+
+  AppleTVRemoteUI:
+    type: framework.static
+    platform: macOS
+    sources:
+      - path: src/AppleTVRemoteUI
+    dependencies:
+      - target: AppleTVCore
+      - package: KeyboardShortcuts
+        product: KeyboardShortcuts
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tkoresearch.appletv-remote.ui
+        DEFINES_MODULE: YES
+        SKIP_INSTALL: YES
+        GENERATE_INFOPLIST_FILE: YES
+
+  AppleTVRemote:
+    type: application
+    platform: macOS
+    sources:
+      - path: src/AppleTVRemoteApp
+        excludes:
+          - Resources/Info.plist
+          - Resources/AppleTVRemote.entitlements
+    dependencies:
+      - target: AppleTVCore
+      - target: AppleTVRemoteUI
+    info:
+      path: src/AppleTVRemoteApp/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: AppleTV Remote
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        NSPrincipalClass: NSApplication
+        NSLocalNetworkUsageDescription: "AppleTV Remote uses your local network to automatically discover and control Apple TV devices on your Wi-Fi or Ethernet network."
+        NSBonjourServices:
+          - _companion-link._tcp
+          - _airplay._tcp
+          - _mediaremotetv._tcp
+    entitlements:
+      path: src/AppleTVRemoteApp/Resources/AppleTVRemote.entitlements
+    settings:
+      base:
+        PRODUCT_NAME: AppleTVRemote
+        PRODUCT_BUNDLE_IDENTIFIER: com.tkoresearch.appletv-remote
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGNING_ALLOWED: YES
+        COMBINE_HIDPI_IMAGES: YES
+        ENABLE_APP_SANDBOX: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+
+  AppleTVCoreTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: src/AppleTVCoreTests
+    dependencies:
+      - target: AppleTVCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tkoresearch.appletv-remote.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+  AppleTVRemoteUITests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: src/AppleTVRemoteUITests
+    dependencies:
+      - target: AppleTVCore
+      - target: AppleTVRemoteUI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tkoresearch.appletv-remote.uitests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  AppleTVRemote:
+    build:
+      targets:
+        AppleTVRemote: all
+        AppleTVCoreTests: [test]
+        AppleTVRemoteUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - AppleTVCoreTests
+        - AppleTVRemoteUITests
+    archive:
+      config: Release

@@ -1,0 +1,34 @@
+sequenceDiagram
+  autonumber
+  participant U as User / UI
+  participant M as Mac (CompanionConnection)
+  participant K as macOS Keychain
+  participant T as Apple TV (rapportd)
+
+  rect rgb(20, 32, 54)
+    Note over U,T: First-Time Pairing — HAP Pair-Setup (SRP-6a N3072 / SHA-512)
+    M->>T: PS_Start (0x03) M1: State=1, Method=0
+    T-->>M: PS_Next (0x04) M2: Salt, Server Public Key B (TV shows 4-digit PIN)
+    U->>M: Enters 4-digit PIN
+    M->>T: PS_Next (0x04) M3: Client Public Key A, Proof M1
+    T-->>M: PS_Next (0x04) M4: Proof M2 (mutual PIN proof)
+    M->>T: PS_Next (0x04) M5: Encrypted Controller Ed25519 ID & Signature ("PS-Msg05")
+    T-->>M: PS_Next (0x04) M6: Encrypted TV Ed25519 ID & Signature ("PS-Msg06")
+    M->>K: Persist Controller Ed25519 Keypair + TV Public Key
+  end
+
+  rect rgb(16, 40, 44)
+    Note over M,T: Every Reconnect — HAP Pair-Verify (X25519 + Ed25519)
+    K-->>M: Load Pairing Credentials
+    M->>T: PV_Start (0x05) M1: Ephemeral X25519 PubKey
+    T-->>M: PV_Next (0x06) M2: TV X25519 PubKey + Encrypted Ed25519 Sig ("PV-Msg02")
+    M->>M: Verify TV Sig & Derive ClientEncrypt-main / ServerEncrypt-main
+    M->>T: PV_Next (0x06) M3: Encrypted Controller Ed25519 Sig ("PV-Msg03")
+    T-->>M: PV_Next (0x06) M4: State=4 (Verified)
+  end
+
+  rect rgb(24, 38, 30)
+    Note over M,T: Encrypted Control Channel — E_OPACK (0x07)
+    M->>T: ChaCha20-Poly1305 (nonce=sendCounter LE, AAD=4-byte header)
+    T-->>M: ChaCha20-Poly1305 (nonce=recvCounter LE, AAD=4-byte header)
+  end

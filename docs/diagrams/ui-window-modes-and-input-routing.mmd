@@ -1,0 +1,31 @@
+flowchart TB
+  subgraph INPUT["MacBook Input Sources"]
+    TP["Trackpad Scroll / Swipe<br/>(NSEvent phases)"]
+    KB["Physical Keyboard<br/>(WASD / Arrows / ⌘V / ?)"]
+    HK["Global Hotkey (⌘⇧T)<br/>(KeyboardShortcuts)"]
+    CLK["Pointer Click / Hold<br/>(Press/Release Symmetry)"]
+  end
+
+  subgraph STORE["Shared State (@MainActor @Observable)"]
+    SS["RemoteSessionStore<br/>Device · Connection · RTI · Apps · Sleep Timer"]
+    FB["Feedback Engine<br/>Haptics + Optional Click Sound"]
+  end
+
+  subgraph SURFACES["Three Synchronized macOS Surfaces"]
+    STD["Standard Remote (320×660)<br/>+ Companion Deck (660×660, ⌘⇧D)"]
+    MINI["Floating PiP Mini Remote<br/>NSPanel (236×340, ⌘⇧M)"]
+    MENU["Menu Bar Extra<br/>Popover (288×380)"]
+  end
+
+  CORE["CompanionConnection actor<br/>(AppleTVCore)"]
+
+  TP --> STORE
+  KB --> STORE
+  HK --> STD
+  HK --> MINI
+  CLK --> STORE
+  SS <--> STD
+  SS <--> MINI
+  SS <--> MENU
+  SS --> FB
+  SS --> CORE
