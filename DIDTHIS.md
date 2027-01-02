@@ -89,3 +89,24 @@ Chronological log of completed work and exact verification commands executed in 
 - Rebuilt fresh Universal (`x86_64 arm64`) Release `.app` and `dist/AppleTVRemote-1.0.0-universal.dmg` with all 2026-12-28 fixes (SHA-256: `d2d54a752b75cef9abed607891f2db14b491fcc21417b93a5507306957716aa4`).
 - Pinned exact SHA-256 into `Casks/appletv-remote.rb`.
 - Committed `main`, created public repo `KevinOBytes/appleTV-remote`, pushed, and published GitHub Release `v1.0.0` with DMG and `.sha256` assets.
+
+---
+
+## 2027-01-02 — Mac App Store Sandboxed Target & Pre-Wired Notarization (Team `499U9GZ6B4`)
+
+### Actions Completed
+- Verified local signing state: `TKOResearch LLC` (`499U9GZ6B4`) is signed into Xcode, with 0 `Developer ID Application` / `Apple Distribution` certs currently in Keychain and no `appletv-remote-notary` profile saved yet.
+- Added Mac App Store compliance across codebase:
+  - `isAppStoreBuild` flag on `RemoteSessionStore` driven by `#if MAC_APP_STORE` — disables `UpdateChecker` and hides update UI (Guideline 2.5.2).
+  - Dedicated `AppleTVRemoteAppStore` target (`TKORemoteForAppleTV.app`, `CFBundleDisplayName = "TKO Remote for Apple TV"`, Guideline 5.2.2) with `com.apple.security.app-sandbox = true`, `network.client = true`, `network.server = true`, and `DEVELOPMENT_TEAM = 499U9GZ6B4`.
+  - Added `ITSAppUsesNonExemptEncryption = false` and `entitlements.properties` to `project.yml` (fixing XcodeGen overwrite stripping sandbox entitlements!).
+  - Upgraded `scripts/build-app.sh` & `scripts/release-dmg.sh` to auto-detect `Developer ID Application` + `appletv-remote-notary`, and added `scripts/archive-appstore.sh`.
+  - Expanded `scripts/verify.sh` to assert `Info.plist`, `Info-AppStore.plist`, and App Store sandbox entitlements after `xcodegen`.
+  - Added unit test verifying App Store builds disable the external updater (`RemoteUITests.swift`).
+  - Updated `docs/RELEASE.md` with exact Team `499U9GZ6B4` commands.
+
+### Verification Results
+- `./scripts/verify.sh` → exit 0 (`ALL CHECKS PASSED.`, **33/33** tests green — 26 `AppleTVCoreTests` + 7 `AppleTVRemoteUITests`).
+- `xcodebuild -project AppleTVRemote.xcodeproj -scheme AppleTVRemoteAppStore -configuration Release ...` → exit 0 (`** BUILD SUCCEEDED **`).
+- `codesign -d --entitlements :-` verified `com.apple.security.app-sandbox = true`, `network.client = true`, `network.server = true`; `PlistBuddy` verified `TKO Remote for Apple TV`, `ITSAppUsesNonExemptEncryption = false`, and `NSBonjourServices`.
+- Sandboxed launch test (`open -n .../TKORemoteForAppleTV.app`) → running cleanly (`PID 7569`), **0 new crash reports**.

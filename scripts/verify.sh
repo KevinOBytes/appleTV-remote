@@ -68,9 +68,26 @@ swift test
 echo "==> [7/7] Validating XcodeGen spec (project.yml)..."
 if command -v xcodegen >/dev/null 2>&1; then
   xcodegen generate --spec project.yml
-  /usr/libexec/PlistBuddy -c "Print :NSBonjourServices" src/AppleTVRemoteApp/Resources/Info.plist | grep -q "_companion-link._tcp"
-  /usr/libexec/PlistBuddy -c "Print :NSLocalNetworkUsageDescription" src/AppleTVRemoteApp/Resources/Info.plist >/dev/null
-  echo "PASS: Info.plist retains NSBonjourServices & NSLocalNetworkUsageDescription after xcodegen."
+  for plist in src/AppleTVRemoteApp/Resources/Info.plist src/AppleTVRemoteApp/Resources/Info-AppStore.plist; do
+    /usr/libexec/PlistBuddy -c "Print :NSBonjourServices" "$plist" | grep -q "_companion-link._tcp"
+    /usr/libexec/PlistBuddy -c "Print :NSLocalNetworkUsageDescription" "$plist" >/dev/null
+    ENC="$(/usr/libexec/PlistBuddy -c "Print :ITSAppUsesNonExemptEncryption" "$plist")"
+    if [[ "$ENC" != "false" ]]; then
+      echo "FAIL: $plist must set ITSAppUsesNonExemptEncryption = false" >&2
+      exit 1
+    fi
+  done
+  APPSTORE_NAME="$(/usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" src/AppleTVRemoteApp/Resources/Info-AppStore.plist)"
+  if [[ "$APPSTORE_NAME" != "TKO Remote for Apple TV" ]]; then
+    echo "FAIL: Info-AppStore.plist CFBundleDisplayName mismatch: $APPSTORE_NAME" >&2
+    exit 1
+  fi
+  SANDBOX="$(/usr/libexec/PlistBuddy -c "Print :com.apple.security.app-sandbox" src/AppleTVRemoteApp/Resources/AppleTVRemote-AppStore.entitlements)"
+  if [[ "$SANDBOX" != "true" ]]; then
+    echo "FAIL: App Store entitlements must enable com.apple.security.app-sandbox" >&2
+    exit 1
+  fi
+  echo "PASS: Info.plist, Info-AppStore.plist, and App Store sandbox entitlements verified after xcodegen."
 else
   echo "WARN: xcodegen not installed; skipping project generation." >&2
 fi

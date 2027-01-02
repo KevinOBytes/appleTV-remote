@@ -121,6 +121,23 @@ struct RemoteUITests {
         #expect(diag.contains("AppleTV Remote"))
         #expect(diag.contains("strictly redacted"))
     }
+
+    @Test("App Store build disables external self-updater (Guideline 2.5.2)")
+    @MainActor
+    func appStoreDisablesUpdateCheck() {
+        let mockSession = RecordingAppleTVSession()
+        let prefs = RemotePreferences(defaults: UserDefaults(suiteName: "com.tkoresearch.test.\(UUID().uuidString)")!)
+        let store = RemoteSessionStore(
+            preferences: prefs,
+            credentialStore: InMemoryCredentialStore(),
+            session: mockSession,
+            isAppStoreBuild: true
+        )
+        #expect(store.isAppStoreBuild == true)
+        store.checkForUpdates(force: true)
+        #expect(store.isCheckingUpdates == false)
+        #expect(store.availableUpdate == nil)
+    }
 }
 
 private actor RecordingAppleTVSession: AppleTVSession {

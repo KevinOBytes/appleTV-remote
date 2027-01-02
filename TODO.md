@@ -79,5 +79,7 @@ Track implementation progress for **AppleTV Remote** (native macOS Swift 6 / Swi
 - [x] Update `scripts/build-app.sh` (`Debug` | `Release` | `Universal`) and create `scripts/release-dmg.sh` (optional Developer ID signing + notarization + SHA-256)
 - [x] Create `Casks/appletv-remote.rb` Homebrew Cask formula and validate syntax (`ruby -c`)
 - [x] Add opt-in `UpdateChecker` (GitHub Releases API, disabled by default)
+- [x] Add sandboxed Mac App Store target (`AppleTVRemoteAppStore`, `"TKO Remote for Apple TV"`, `MAC_APP_STORE` self-updater disable, `ITSAppUsesNonExemptEncryption = false`, `scripts/archive-appstore.sh`)
+- [x] Auto-detect `Developer ID Application` + `appletv-remote-notary` in `scripts/build-app.sh` & `scripts/release-dmg.sh`
 - [ ] **Requires Hardware:** Run full HITL checklist in [`docs/TESTING.md`](docs/TESTING.md) against a physical Apple TV (tvOS 15+) on LAN
-- [ ] **Requires Signing Credentials:** Build notarized Universal `.dmg` (`DEVELOPER_ID_APPLICATION` + `NOTARY_KEYCHAIN_PROFILE`) and populate final release SHA-256 in `Casks/appletv-remote.rb`
+- [ ] **Requires Certs in Keychain (`499U9GZ6B4`):** Create `Developer ID Application` & `Apple Distribution` certs in Xcode and store `appletv-remote-notary` profile, then run `./scripts/release-dmg.sh 1.0.1` and `./scripts/archive-appstore.sh`

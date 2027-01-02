@@ -60,24 +60,28 @@ public struct SettingsView: View {
                 get: { store.preferences.liveKeyboardStream },
                 set: { store.preferences.liveKeyboardStream = $0 }
             ))
-            Toggle("Check for updates automatically (opt-in)", isOn: Binding(
-                get: { store.preferences.optInUpdateCheck },
-                set: { store.preferences.optInUpdateCheck = $0 }
-            ))
+            if !store.isAppStoreBuild {
+                Toggle("Check for updates automatically (opt-in)", isOn: Binding(
+                    get: { store.preferences.optInUpdateCheck },
+                    set: { store.preferences.optInUpdateCheck = $0 }
+                ))
 
-            HStack {
-                Button(store.isCheckingUpdates ? "Checking…" : "Check for Updates") {
-                    store.checkForUpdates(force: true)
-                }
-                .disabled(store.isCheckingUpdates)
-                if let update = store.availableUpdate {
-                    Link("v\(update.version) available", destination: update.releaseURL)
-                        .font(.caption)
+                HStack {
+                    Button(store.isCheckingUpdates ? "Checking…" : "Check for Updates") {
+                        store.checkForUpdates(force: true)
+                    }
+                    .disabled(store.isCheckingUpdates)
+                    if let update = store.availableUpdate {
+                        Link("v\(update.version) available", destination: update.releaseURL)
+                            .font(.caption)
+                    }
                 }
             }
 
             Section("About") {
-                Text("AppleTV Remote is an independent macOS utility by TKO Research.")
+                Text(store.isAppStoreBuild
+                     ? "TKO Remote for Apple TV is an independent macOS utility by TKO Research."
+                     : "AppleTV Remote is an independent macOS utility by TKO Research.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text("Not affiliated with, endorsed by, or sponsored by Apple Inc. Apple, Apple TV, Siri Remote, macOS, tvOS, and AirPlay are trademarks of Apple Inc.")

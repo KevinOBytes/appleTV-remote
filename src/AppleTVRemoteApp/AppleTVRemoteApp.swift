@@ -9,7 +9,12 @@ struct AppleTVRemoteApp: App {
     @State private var miniController: MiniRemotePanelController
 
     init() {
-        let sharedStore = RemoteSessionStore()
+        #if MAC_APP_STORE
+        let isAppStore = true
+        #else
+        let isAppStore = false
+        #endif
+        let sharedStore = RemoteSessionStore(isAppStoreBuild: isAppStore)
         _store = State(initialValue: sharedStore)
         _miniController = State(initialValue: MiniRemotePanelController(store: sharedStore))
         appDelegate.configure(store: sharedStore)

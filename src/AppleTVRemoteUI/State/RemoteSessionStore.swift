@@ -42,6 +42,7 @@ public final class RemoteSessionStore {
     public private(set) var nowPlaying: NowPlayingInfo?
 
     // Updates
+    public let isAppStoreBuild: Bool
     public private(set) var availableUpdate: UpdateInfo?
     public var isCheckingUpdates = false
 
@@ -69,7 +70,8 @@ public final class RemoteSessionStore {
         credentialStore: any CredentialStoring = KeychainCredentialStore(),
         session: (any AppleTVSession)? = nil,
         browser: BonjourDeviceBrowser = BonjourDeviceBrowser(),
-        mrpSession: AirPlayMRPSession = AirPlayMRPSession()
+        mrpSession: AirPlayMRPSession = AirPlayMRPSession(),
+        isAppStoreBuild: Bool = false
     ) {
         let prefs = preferences ?? RemotePreferences()
         self.preferences = prefs
@@ -77,6 +79,7 @@ public final class RemoteSessionStore {
         self.browser = browser
         self.mrpSession = mrpSession
         self.session = session ?? CompanionClient(credentialStore: credentialStore)
+        self.isAppStoreBuild = isAppStoreBuild
 
         feedback.hapticsEnabled = prefs.hapticsEnabled
         feedback.clickSoundEnabled = prefs.clickSoundEnabled
@@ -431,6 +434,8 @@ public final class RemoteSessionStore {
     }
 
     public func checkForUpdates(force: Bool = false) {
+        // Guideline 2.5.2: Mac App Store builds must never include an external self-updater
+        guard !isAppStoreBuild else { return }
         guard force || preferences.optInUpdateCheck else { return }
         isCheckingUpdates = true
         let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
