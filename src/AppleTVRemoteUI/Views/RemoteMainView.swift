@@ -353,7 +353,7 @@ public struct RemoteMainView: View {
     // MARK: - Bottom Utility Strip
 
     private var utilityStrip: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 8) {
             Button {
                 store.togglePower()
             } label: {
@@ -382,7 +382,7 @@ public struct RemoteMainView: View {
             .help("Mute (M)")
             .accessibilityLabel("Mute")
 
-            Spacer()
+            Spacer(minLength: 4)
 
             Button {
                 store.isDeckExpanded = true
@@ -393,7 +393,10 @@ public struct RemoteMainView: View {
                         .font(.system(size: 11))
                     Text(store.activeTextInput != nil ? "Type" : store.statusLabel)
                         .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                 }
+                .fixedSize(horizontal: true, vertical: false)
                 .foregroundStyle(store.activeTextInput != nil ? accentColor : .secondary)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
@@ -403,7 +406,7 @@ public struct RemoteMainView: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Open TV Keyboard")
 
-            Spacer()
+            Spacer(minLength: 4)
 
             Button {
                 store.showCheatSheet = true
